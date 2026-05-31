@@ -38,22 +38,33 @@ function App() {
     await runAnalyze(ticker);
   }
 
-  async function runAnalyze(value) {
-    const symbol = value.trim().toUpperCase();
-    if (!symbol) return;
+async function runAnalyze(value) {
+  const symbol = value.trim().toUpperCase();
+  if (!symbol) return;
 
     setLoading(true);
     setError("");
     setTicker(symbol);
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-    try {
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
       const endpoint = `${API_BASE}/analyze/${encodeURIComponent(symbol)}`;
       const response = await fetch(endpoint, { signal: controller.signal });
       if (!response.ok) {
         throw new Error(`Backend returned ${response.status} from ${endpoint}`);
       }
-      setAnalysis(normalizeAnalysis(await response.json()));
+      const firstPass = normalizeAnalysis(await response.json());
+      const liveCount = Object.values(firstPass.sources || {}).filter((source) => source.status === "ok").length;
+      if (liveCount === 0 && !controller.signal.aborted) {
+        await new Promise((resolve) => window.setTimeout(resolve, 4000));
+        const retryResponse = await fetch(endpoint, { signal: controller.signal });
+        if (retryResponse.ok) {
+          const retried = normalizeAnalysis(await retryResponse.json());
+          setAnalysis(retried);
+          return;
+        }
+      }
+      setAnalysis(firstPass);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         setError("Backend took too long to respond. Try the same ticker again; Render or Anakin may still be warming up.");
@@ -294,6 +305,7 @@ function App() {
 function SourceHealthBanner({ analysis, sourceCounts }) {
   const warningSources = Object.entries(analysis.sources || {}).filter(([, source]) => source.status !== "ok");
   const isHealthy = sourceCounts.warning === 0 && sourceCounts.total > 0;
+  const allUnavailable = sourceCounts.ok === 0 && sourceCounts.total > 0;
   return (
     <section className={`source-health ${isHealthy ? "healthy" : "degraded"}`}>
       <div>
@@ -303,7 +315,9 @@ function SourceHealthBanner({ analysis, sourceCounts }) {
       <p>
         {isHealthy
           ? "All configured sources returned usable data for this brief."
-          : `${warningSources.map(([name]) => name.replaceAll("_", " ")).join(", ")} need review.`}
+          : allUnavailable
+            ? "The app retried once, but no live sources completed in time. The backend will show partial data as soon as any source completes."
+            : `${warningSources.map(([name]) => name.replaceAll("_", " ")).join(", ")} need review.`}
       </p>
     </section>
   );
@@ -335,12 +349,21 @@ function buildWatchItems(analysis) {
   const scores = analysis.scores || {};
   const sources = analysis.sources || {};
   const failedSources = Object.entries(sources).filter(([, source]) => source.status !== "ok");
+  const okCount = Object.values(sources).filter((source) => source.status === "ok").length;
 
-  if (failedSources.length) {
+  if (failedSources.length && okCount > 0) {
     items.push({
       tone: "warn",
       title: "Data coverage is incomplete",
       detail: `${failedSources.map(([name]) => name.replaceAll("_", " ")).join(", ")} did not return cleanly.`,
+    });
+  }
+
+  if (failedSources.length && okCount === 0) {
+    items.push({
+      tone: "risk",
+      title: "Live source outage",
+      detail: "None of the live source jobs completed in time after a retry. This is a backend source availability issue, not a dashboard error.",
     });
   }
 

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     anakin_requests_per_minute: int = 25
     anakin_wire_concurrency: int = 3
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origin_regex: str | None = r"^https?://(localhost|127\.0\.0\.1):\d+$"
     cache_ttl_seconds: int = 900
     request_timeout_seconds: float = 45.0
     wire_poll_interval_seconds: float = 2.0

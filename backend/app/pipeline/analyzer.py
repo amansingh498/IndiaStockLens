@@ -176,6 +176,9 @@ def _get_cached_analysis(ticker: str, settings: Settings) -> AnalysisResponse | 
     if time.monotonic() - cached_at > ttl:
         _ANALYSIS_CACHE.pop(ticker, None)
         return None
+    if not _has_live_source(response.sources):
+        _ANALYSIS_CACHE.pop(ticker, None)
+        return None
 
     return response.model_copy(deep=True)
 
@@ -183,7 +186,14 @@ def _get_cached_analysis(ticker: str, settings: Settings) -> AnalysisResponse | 
 def _store_cached_analysis(ticker: str, response: AnalysisResponse, settings: Settings) -> None:
     if settings.cache_ttl_seconds <= 0:
         return
+    if not _has_live_source(response.sources):
+        return
     _ANALYSIS_CACHE[ticker] = (time.monotonic(), response.model_copy(deep=True))
+
+
+def _has_live_source(sources: dict[str, SourceResult]) -> bool:
+    return any(source.status == "ok" for source in sources.values())
+
 
 def _coerce_source_result(result: object) -> SourceResult:
     if isinstance(result, SourceResult):
