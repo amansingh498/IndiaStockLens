@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import "./styles.css";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
 const QUICK_TICKERS = ["RELIANCE", "TCS", "INFY", "HDFCBANK"];
 const REQUEST_TIMEOUT_MS = 120000;
 
@@ -195,24 +195,28 @@ async function runAnalyze(value) {
                 value={formatCurrency(analysis.price)}
                 detail={formatMove(analysis.price)}
                 tone={Number(analysis.price?.change_percent) >= 0 ? "up" : "down"}
+                delay={0}
               />
               <Metric
                 icon={<TrendingUp size={20} />}
                 label="Analyst target"
                 value={formatNumber(analysis.price?.analyst_target)}
                 detail={formatRecommendation(analysis.price?.recommendation)}
+                delay={1}
               />
               <Metric
                 icon={<ShieldAlert size={20} />}
                 label="Regulatory risk"
                 value={`${analysis.scores.regulatory_risk}/10`}
                 detail={`${analysis.regulatory.length} active item(s)`}
+                delay={2}
               />
               <Metric
                 icon={<CheckCircle2 size={20} />}
                 label="Sources"
                 value={`${sourceCounts.ok}/${sourceCounts.total}`}
                 detail={`${sourceCounts.warning} warning(s)`}
+                delay={3}
               />
             </section>
 
@@ -298,6 +302,11 @@ async function runAnalyze(value) {
           )
         )}
       </section>
+      <footer className="app-footer">
+        <BarChart3 size={14} />
+        <span>IndiaStockLens</span>
+        · Live equity intelligence
+      </footer>
     </main>
   );
 }
@@ -613,9 +622,12 @@ function ScoreGauge({ score, label }) {
   );
 }
 
-function Metric({ icon, label, value, detail, tone }) {
+function Metric({ icon, label, value, detail, tone, delay = 0 }) {
   return (
-    <article className={`metric ${tone || ""}`}>
+    <article
+      className={`metric ${tone || ""}`}
+      style={{ animationDelay: `${0.1 + delay * 0.05}s` }}
+    >
       <div className="metric-icon">{icon}</div>
       <p>{label}</p>
       <strong>{value || "Unavailable"}</strong>
@@ -669,8 +681,7 @@ function formatCurrency(price) {
 function formatMove(price) {
   if (price?.change_percent === null || price?.change_percent === undefined) return "";
   const value = Number(price.change_percent);
-  const Icon = value >= 0 ? TrendingUp : TrendingDown;
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}% ${Icon ? "" : ""}`;
+  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
 }
 
 function formatNumber(value) {
