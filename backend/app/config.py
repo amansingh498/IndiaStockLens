@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     enable_gemini: bool = False
     gemini_model: str = "gemini-2.5-flash"
     agent_max_steps: int = 5
+    database_url: str = "postgresql+asyncpg://indiastocklens:localdev@localhost:5432/indiastocklens"
+    embedding_model: str = "text-embedding-004"
+    embedding_dimensions: int = 768
+    rag_chunk_size: int = 1000
+    rag_chunk_overlap: int = 150
+    rag_top_k: int = 5
 
     def get_cors_origins(self) -> list[str]:
         origins = [origin.strip().rstrip("/") for origin in self.cors_origins.split(",")]
