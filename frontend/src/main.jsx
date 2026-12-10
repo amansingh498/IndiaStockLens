@@ -33,6 +33,23 @@ function App() {
   const [analysis, setAnalysis] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [serverStatus, setServerStatus] = useState({ state: "idle", label: "" });
+
+  async function checkServerHealth() {
+    setServerStatus({ state: "checking", label: "Checking backend..." });
+    try {
+      const response = await fetch(`${API_BASE}/health`);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      setServerStatus({ state: "awake", label: "Backend is awake" });
+    } catch {
+      setServerStatus({
+        state: "sleeping",
+        label: "Backend is waking up or unreachable — retry in a few seconds",
+      });
+    }
+  }
 
   async function analyze(event) {
     event.preventDefault();
@@ -157,6 +174,28 @@ async function runAnalyze(value) {
             </button>
           </form>
         </header>
+
+        <div className="server-notice" role="status">
+          <span>
+            Note: The backend is hosted on Render&apos;s free tier and may take 30–60s to wake up on the first request.
+          </span>
+          <div className="server-notice-actions">
+            <button
+              type="button"
+              className="server-check-btn"
+              onClick={checkServerHealth}
+              disabled={serverStatus.state === "checking"}
+            >
+              {serverStatus.state === "checking" ? "Checking..." : "Check if server is awake"}
+            </button>
+            <a href={`${API_BASE}/health`} target="_blank" rel="noreferrer" className="server-health-link">
+              /health <ExternalLink size={12} />
+            </a>
+            {serverStatus.label && (
+              <span className={`server-pill ${serverStatus.state}`}>{serverStatus.label}</span>
+            )}
+          </div>
+        </div>
 
         {error ? (
           <div className="notice error">

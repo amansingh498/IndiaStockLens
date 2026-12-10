@@ -1794,3 +1794,72 @@ h3 {
   color: var(--down);
   font-weight: 600;
 }
+
+/* ── Render Cold-Start Notice ──────────────────── */
+.server-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(13, 18, 28, 0.65);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.server-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.server-check-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 212, 170, 0.35);
+  background: rgba(0, 212, 170, 0.08);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.server-check-btn:hover:not(:disabled) {
+  background: rgba(0, 212, 170, 0.16);
+}
+
+.server-check-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.server-health-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.server-health-link:hover {
+  color: var(--text-primary);
+}
+
+.server-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.server-pill.awake {
+  color: var(--accent);
+}
+
+.server-pill.sleeping {
+  color: var(--warn);
+}
