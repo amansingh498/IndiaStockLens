@@ -22,6 +22,30 @@ def test_research_endpoint_rejects_short_query() -> None:
     assert response.status_code == 422
 
 
+def test_research_endpoint_graph_mode_returns_intent_and_citations() -> None:
+    fake_state = {
+        "intent": "comparison",
+        "verification_passed": True,
+        "final_answer": "TCS has higher ROE than INFY.",
+        "citations": ["Tool: compare_companies({'symbols': ['TCS', 'INFY']})"],
+        "tool_results": [
+            {"name": "compare_companies", "arguments": {"symbols": ["TCS", "INFY"]}, "status": "ok", "result": {}}
+        ],
+    }
+    with (
+        patch("app.api.research.get_settings", return_value=Settings(gemini_api_key="test-key")),
+        patch("app.api.research.run_research_graph", new=AsyncMock(return_value=fake_state)),
+    ):
+        response = client.post("/research", json={"query": "Compare TCS and INFY"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["intent"] == "comparison"
+    assert data["verification_passed"] is True
+    assert len(data["citations"]) == 1
+    assert data["tool_calls"][0]["name"] == "compare_companies"
+
+
 async def test_execute_unknown_tool_returns_error_record() -> None:
     record = await _execute_tool_call("non_existent_tool", {"symbol": "TCS"})
     assert record.status == "error"

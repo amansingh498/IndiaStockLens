@@ -28,6 +28,9 @@ class ToolCallRecord(BaseModel):
 class ResearchResponse(BaseModel):
     query: str
     answer: str
+    intent: str | None = None
+    verification_passed: bool | None = None
+    citations: list[str] = Field(default_factory=list)
     tool_calls: list[ToolCallRecord] = Field(default_factory=list)
     model: str
 

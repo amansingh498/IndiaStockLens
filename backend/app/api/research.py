@@ -1,14 +1,18 @@
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.agents.graph import run_research_graph
 from app.config import get_settings
-from app.services.research_agent import ResearchResponse, run_research_query
+from app.services.research_agent import ResearchResponse, ToolCallRecord, run_research_query
 
 router = APIRouter(tags=["research"])
 
 
 class ResearchRequest(BaseModel):
     query: str = Field(..., min_length=3, max_length=1000)
+    mode: Literal["graph", "tool_loop"] = "graph"
 
 
 @router.post("/research", response_model=ResearchResponse)
@@ -19,4 +23,27 @@ async def research(payload: ResearchRequest) -> ResearchResponse:
             status_code=503,
             detail="GEMINI_API_KEY is not configured for LLM research.",
         )
-    return await run_research_query(query=payload.query.strip(), settings=settings)
+
+    cleaned_query = payload.query.strip()
+    if payload.mode == "tool_loop":
+        return await run_research_query(query=cleaned_query, settings=settings)
+
+    state = await run_research_graph(query=cleaned_query, settings=settings)
+    tool_calls = [
+        ToolCallRecord(
+            name=rec.get("name", "unknown"),
+            arguments=rec.get("arguments", {}),
+            status=rec.get("status", "ok"),
+            result=rec.get("result", {}),
+        )
+        for rec in state.get("tool_results", [])
+    ]
+    return ResearchResponse(
+        query=cleaned_query,
+        answer=state.get("final_answer", ""),
+        intent=state.get("intent"),
+        verification_passed=state.get("verification_passed"),
+        citations=state.get("citations", []),
+        tool_calls=tool_calls,
+        model=settings.gemini_model,
+    )
