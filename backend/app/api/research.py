@@ -25,10 +25,13 @@ async def research(payload: ResearchRequest) -> ResearchResponse:
         )
 
     cleaned_query = payload.query.strip()
-    if payload.mode == "tool_loop":
-        return await run_research_query(query=cleaned_query, settings=settings)
+    try:
+        if payload.mode == "tool_loop":
+            return await run_research_query(query=cleaned_query, settings=settings)
 
-    state = await run_research_graph(query=cleaned_query, settings=settings)
+        state = await run_research_graph(query=cleaned_query, settings=settings)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Research agent failed: {exc}") from exc
     tool_calls = [
         ToolCallRecord(
             name=rec.get("name", "unknown"),

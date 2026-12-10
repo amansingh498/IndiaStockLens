@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     optional_source_timeout_seconds: float = 45.0
     analyze_timeout_seconds: float = 55.0
     enable_gemini: bool = False
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     agent_max_steps: int = 5
     database_url: str = "postgresql+asyncpg://indiastocklens:localdev@localhost:5432/indiastocklens"
     embedding_model: str = "text-embedding-004"
