@@ -51,6 +51,25 @@ uvicorn app.main:app --reload --port 8001
 
 Set `GEMINI_API_KEY` in `backend/.env` to enable `POST /research`, `POST /documents/ingest`, and `POST /documents/search`.
 
+#### Backend Endpoints
+
+```text
+GET  /health
+GET  /analyze/{ticker}
+POST /research
+POST /documents/ingest
+POST /documents/search
+GET  /integrations/odata/{entity_set}
+```
+
+#### Backend Docker
+
+```bash
+cd backend
+docker build -t indiastocklens-backend .
+docker run --env-file .env -p 8001:8000 indiastocklens-backend
+```
+
 ### 3. Frontend
 
 ```bash
@@ -67,5 +86,3 @@ Open `http://127.0.0.1:5173`.
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 ```
-
-See [backend/README.md](backend/README.md) for backend endpoint and Docker details.
