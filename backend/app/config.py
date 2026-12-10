@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     optional_source_timeout_seconds: float = 45.0
     analyze_timeout_seconds: float = 55.0
     enable_gemini: bool = False
+    gemini_model: str = "gemini-2.5-flash"
+    agent_max_steps: int = 5
 
     def get_cors_origins(self) -> list[str]:
         origins = [origin.strip().rstrip("/") for origin in self.cors_origins.split(",")]

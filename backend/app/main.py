@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.research import router as research_router
 from app.config import get_settings
 from app.models import AnalysisResponse
 from app.pipeline.analyzer import analyze_ticker
@@ -18,9 +19,11 @@ app.add_middleware(
     allow_origins=settings.get_cors_origins(),
     allow_origin_regex=settings.cors_origin_regex,
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+app.include_router(research_router)
 
 
 @app.get("/health")
