@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     rag_chunk_size: int = 1000
     rag_chunk_overlap: int = 150
     rag_top_k: int = 5
+    odata_service_url: str = "https://services.odata.org/V4/Northwind/Northwind.svc"
 
     def get_cors_origins(self) -> list[str]:
         origins = [origin.strip().rstrip("/") for origin in self.cors_origins.split(",")]

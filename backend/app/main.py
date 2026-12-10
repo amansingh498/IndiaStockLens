@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.documents import router as documents_router
+from app.api.integrations import router as integrations_router
 from app.api.research import router as research_router
 from app.config import get_settings
 from app.models import AnalysisResponse
@@ -26,6 +27,7 @@ app.add_middleware(
 
 app.include_router(research_router)
 app.include_router(documents_router)
+app.include_router(integrations_router)
 
 
 @app.get("/health")
