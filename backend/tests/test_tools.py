@@ -125,6 +125,26 @@ async def test_get_company_news_and_announcements() -> None:
 
 
 async def test_get_annual_reports_returns_not_indexed_stub() -> None:
-    res = await get_annual_reports("ONGC", query="capex")
+    from app.config import Settings
+
+    with (
+        patch("app.tools.analysis_tools.get_settings", return_value=Settings(gemini_api_key="test-key")),
+        patch("app.tools.analysis_tools.retrieve_chunks", new=AsyncMock(return_value=[])),
+    ):
+        res = await get_annual_reports("ONGC", query="capex")
     assert res["symbol"] == "ONGC"
     assert res["status"] == "not_indexed"
+
+
+async def test_get_annual_reports_returns_passages_when_indexed() -> None:
+    from app.config import Settings
+
+    fake_hits = [{"citation": "ONGC AR FY25 | Page 10", "content": "Capex guidance is INR 30,000 Cr."}]
+    with (
+        patch("app.tools.analysis_tools.get_settings", return_value=Settings(gemini_api_key="test-key")),
+        patch("app.tools.analysis_tools.retrieve_chunks", new=AsyncMock(return_value=fake_hits)),
+    ):
+        res = await get_annual_reports("ONGC", query="capex")
+    assert res["status"] == "ok"
+    assert res["count"] == 1
+    assert res["passages"][0]["citation"] == "ONGC AR FY25 | Page 10"
