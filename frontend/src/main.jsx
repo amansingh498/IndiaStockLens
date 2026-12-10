@@ -22,6 +22,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import "./styles.css";
+import ResearchAgentPanel from "./ResearchAgentPanel.jsx";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
 const QUICK_TICKERS = ["RELIANCE", "TCS", "INFY", "HDFCBANK"];
@@ -113,6 +114,10 @@ async function runAnalyze(value) {
             <a href="#sources">
               <Database size={16} />
               Sources
+            </a>
+            <a href="#research">
+              <Activity size={16} />
+              AI Agent
             </a>
           </div>
         </nav>
@@ -302,6 +307,7 @@ async function runAnalyze(value) {
           )
         )}
       </section>
+      <ResearchAgentPanel apiBase={API_BASE} />
       <footer className="app-footer">
         <BarChart3 size={14} />
         <span>IndiaStockLens</span>

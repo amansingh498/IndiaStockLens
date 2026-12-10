@@ -1381,3 +1381,89 @@ h3 {
     grid-row: 2;
   }
 }
+
+/* ── AI Research Agent Panel ───────────────────── */
+.research-panel {
+  margin-top: 20px;
+}
+
+.research-samples {
+  margin-bottom: 12px;
+}
+
+.research-form {
+  max-width: 100%;
+  margin-bottom: 14px;
+}
+
+.research-output {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.research-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.research-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.research-badge.ok {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--accent);
+}
+
+.research-answer {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: var(--text-primary);
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.research-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.research-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.research-chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 212, 170, 0.1);
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.research-citations {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
