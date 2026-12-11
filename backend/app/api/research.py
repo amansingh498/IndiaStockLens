@@ -48,5 +48,6 @@ async def research(payload: ResearchRequest) -> ResearchResponse:
         verification_passed=state.get("verification_passed"),
         citations=state.get("citations", []),
         tool_calls=tool_calls,
+        token_usage=state.get("token_usage", {}),
         model=settings.gemini_model,
     )

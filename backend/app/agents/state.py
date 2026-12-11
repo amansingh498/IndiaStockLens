@@ -17,3 +17,4 @@ class ResearchState(TypedDict, total=False):
     retry_count: int
     final_answer: str
     citations: list[str]
+    token_usage: dict[str, int]

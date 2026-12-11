@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     agent_max_steps: int = 5
     database_url: str = "postgresql+asyncpg://indiastocklens:localdev@localhost:5432/indiastocklens"
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768
     rag_chunk_size: int = 1000
     rag_chunk_overlap: int = 150

@@ -32,6 +32,7 @@ class ResearchResponse(BaseModel):
     verification_passed: bool | None = None
     citations: list[str] = Field(default_factory=list)
     tool_calls: list[ToolCallRecord] = Field(default_factory=list)
+    token_usage: dict[str, int] = Field(default_factory=dict)
     model: str
 
 

@@ -40,6 +40,17 @@ def _create_genai_client(api_key: str) -> genai.Client:
     return genai.Client(api_key=api_key)
 
 
+def _merge_usage(existing: dict[str, int] | None, resp: Any) -> dict[str, int]:
+    """Accumulate Gemini prompt/output/total token counts from response.usage_metadata."""
+    base = dict(existing or {"prompt_tokens": 0, "output_tokens": 0, "total_tokens": 0})
+    meta = getattr(resp, "usage_metadata", None)
+    if meta is not None:
+        base["prompt_tokens"] += int(getattr(meta, "prompt_token_count", 0) or 0)
+        base["output_tokens"] += int(getattr(meta, "candidates_token_count", 0) or 0)
+        base["total_tokens"] += int(getattr(meta, "total_token_count", 0) or 0)
+    return base
+
+
 def _parse_json_response(raw_text: str) -> dict[str, Any]:
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
@@ -88,7 +99,11 @@ async def classify_query(state: ResearchState, settings: Settings) -> dict[str, 
         symbols = [str(s).strip().upper() for s in parsed.get("symbols", []) if str(s).strip()]
         if not symbols:
             _, symbols = _heuristic_classify(query)
-        return {"intent": intent, "symbols": symbols[:5]}
+        return {
+            "intent": intent,
+            "symbols": symbols[:5],
+            "token_usage": _merge_usage(state.get("token_usage"), resp),
+        }
     except Exception:
         intent, symbols = _heuristic_classify(query)
         return {"intent": intent, "symbols": symbols}
@@ -191,7 +206,10 @@ async def analyze_findings(state: ResearchState, settings: Settings) -> dict[str
             temperature=0.2,
         ),
     )
-    return {"draft_answer": (resp.text or "").strip()}
+    return {
+        "draft_answer": (resp.text or "").strip(),
+        "token_usage": _merge_usage(state.get("token_usage"), resp),
+    }
 
 
 async def verify_findings(state: ResearchState, settings: Settings) -> dict[str, Any]:
@@ -232,6 +250,7 @@ async def verify_findings(state: ResearchState, settings: Settings) -> dict[str,
             "verification_passed": passed,
             "verification_notes": notes,
             "retry_count": retry_count if passed else retry_count + 1,
+            "token_usage": _merge_usage(state.get("token_usage"), resp),
         }
     except Exception:
         return {"verification_passed": True, "verification_notes": "", "retry_count": retry_count}
