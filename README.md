@@ -35,7 +35,7 @@ docker compose up -d db
 Default connection string:
 
 ```text
-postgresql+asyncpg://indiastocklens:localdev@localhost:5432/indiastocklens
+postgresql+asyncpg://indiastocklens:localdev@localhost:5433/indiastocklens
 ```
 
 ### 2. Backend
@@ -85,6 +85,7 @@ Open `http://127.0.0.1:5173`.
 ```bash
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m eval.live_benchmark
 ```
 
 ## Engineering Evidence & Measured Verification
@@ -102,4 +103,8 @@ All claims below reflect checks executed against the current codebase:
   - `POST /research` (*"Analyse Reliance Industries. What caused its recent price movement? Compare its fundamentals with ONGC and identify major risks."*): `200 OK` with `gemini-3.5-flash-lite` and live market/filing tools.
   - `GET /integrations/odata/Products?top=2` (Northwind OData v4 service): `200 OK`, `2` records returned.
   - `fetch_nse("TCS")` (`www.nseindia.in`): `ok` returning `corporate_actions`, `insider_trading`, and `board_meetings`.
+- **Live Benchmark Suite ([`backend/eval/live_benchmark.py`](backend/eval/live_benchmark.py), full tables in [`eval/RESULTS.md`](eval/RESULTS.md))**:
+  - **`/analyze` across Nifty 50**: Cold concurrent `p50 = 6865.3 ms` / `p95 = 7703.7 ms` vs. Sequential baseline `p50 = 9424.5 ms` / `p95 = 10963.7 ms` vs. Cached `p50 = 0.36 ms` / `p95 = 0.467 ms`; per-source success rates: `yahoo_finance` `98.0%`, `nse` `98.0%`, `sebi` `100.0%`, `screener` `98.0%`.
+  - **`/research` (25 real queries)**: `11/25` succeeded under free-tier rate limits, `100.0%` (`50/50`) tool-call success rate, `p50 = 14371.5 ms`, `p95 = 24759.0 ms`, `277,633` prompt / `12,915` output tokens (`$0.032929` total, `$0.001317` avg/query).
+  - **RAG on ingested real filings (6 Nifty filings, 30 hand-labelled questions, `pgvector` + `gemini-embedding-001`)**: `Hit@5 = 73.3%`, `MRR = 0.7333`, `Citation accuracy = 100.0%`.
 - **Frontend Production Build**: `npm run build` (`vite build`) succeeded cleanly (`dist/index.html`, CSS, and JS bundles).
